@@ -65,6 +65,31 @@ dev_dependencies: {test: any}
     expect(await checkTests(directory.path), 1);
   });
 
+  group('checkCoverage', () {
+    void writeReport(String line) {
+      final path = '${directory.resolveSymbolicLinksSync()}/lib/a.dart';
+      File('${directory.path}/coverage/lcov.info')
+        ..createSync(recursive: true)
+        ..writeAsStringSync('SF:$path\n$line\nend_of_record\n');
+    }
+
+    test('passes without tests', () {
+      expect(checkCoverage(directory.path), 0);
+    });
+
+    test('passes when every line is covered', () {
+      Directory('${directory.path}/test').createSync();
+      writeReport('DA:1,1');
+      expect(checkCoverage(directory.path), 0);
+    });
+
+    test('fails when a line is not covered', () {
+      Directory('${directory.path}/test').createSync();
+      writeReport('DA:1,0');
+      expect(checkCoverage(directory.path), 1);
+    });
+  });
+
   test('Only the checks that fail show their output', () async {
     file.writeAsStringSync('int  a=1;\n');
     final result = await Process.run('dart', [

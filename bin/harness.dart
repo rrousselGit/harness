@@ -6,7 +6,7 @@ Future<void> main() async {
   final results = await Future.wait([
     checkFormat('.'),
     checkAnalysis('.'),
-    checkTests('.'),
+    checkTests('.').then((code) => code == 0 ? checkCoverage('.') : code),
   ]);
   if (results.any((code) => code != 0)) exitCode = 1;
 }
