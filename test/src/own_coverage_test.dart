@@ -41,5 +41,9 @@ void main() {
         '',
       ]),
     );
+    expect(uncoveredLines(p.relative(directory.path)), {
+      'lib/src/x.dart': {3},
+      'lib/y.dart': {1},
+    });
   });
 }

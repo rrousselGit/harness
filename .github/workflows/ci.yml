@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # To find what changed since main
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get
       - run: dart run harness

@@ -30,6 +30,28 @@ Future<void> writeOwnCoverage(String directory) async {
   }
   final resolver = await Resolver.create(packagePath: directory);
   File('$directory/coverage/lcov.info').writeAsStringSync(
-    merged.formatLcov(resolver, reportOn: ['$directory/lib']),
+    // The resolver follows symbolic links, and `reportOn` does not.
+    merged.formatLcov(resolver, reportOn: [p.join(_real(directory), 'lib')]),
   );
 }
+
+/// The lines that `coverage/lcov.info` of [directory] lists as not covered, by
+/// path relative to [directory].
+Map<String, Set<int>> uncoveredLines(String directory) {
+  final result = <String, Set<int>>{};
+  var path = '';
+  final report = File('$directory/coverage/lcov.info');
+  for (final line in report.readAsLinesSync()) {
+    if (line.startsWith('SF:')) {
+      final relative = p.relative(line.substring(3), from: _real(directory));
+      path = p.url.joinAll(p.split(relative));
+    } else if (line.startsWith('DA:') && line.endsWith(',0')) {
+      final number = line.substring('DA:'.length, line.length - ',0'.length);
+      (result[path] ??= {}).add(int.parse(number));
+    }
+  }
+  return result;
+}
+
+String _real(String directory) =>
+    Directory(directory).resolveSymbolicLinksSync();

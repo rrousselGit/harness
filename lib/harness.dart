@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'src/changed_lines.dart';
 import 'src/own_coverage.dart';
 
 /// Checks that the Dart files in [directory] are formatted.
@@ -27,6 +28,31 @@ Future<int> checkTests(String directory) async {
   final code = await _dart(['test', '--coverage=coverage/suites'], directory);
   if (code == 0) await writeOwnCoverage(directory);
   return code;
+}
+
+/// Checks that the tests cover the lines of `lib/` that changed since the
+/// branch forked from [base], with the report that [checkTests] left.
+///
+/// Returns 0 when they do, or when [directory] has no tests.
+Future<int> checkCoverage(
+  String directory, {
+  String base = 'origin/main',
+}) async {
+  if (!Directory('$directory/test').existsSync()) return 0;
+  final uncovered = uncoveredLines(directory);
+  final changed = await changedLines(directory, base: base);
+  final problems = [
+    for (final MapEntry(key: path, value: lines) in changed.entries)
+      for (final line in lines.intersection(uncovered[path] ?? const {}))
+        '$path:$line\n',
+  ];
+  stdout.writeln(
+    '${problems.isEmpty ? 'ok  ' : 'FAIL'} coverage of the lines changed since '
+    '$base',
+  );
+  if (problems.isEmpty) return 0;
+  stdout.writeln('Not run by the test of their file:\n${problems.join()}');
+  return 1;
 }
 
 /// Prints one line when the command passes, and its output only when it fails.
