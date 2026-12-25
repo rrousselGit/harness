@@ -12,6 +12,14 @@ Future<int> checkFormat(String directory) =>
 Future<int> checkAnalysis(String directory) =>
     _dart(['analyze', '--fatal-infos'], directory);
 
+/// Checks that the tests of [directory] pass, if it has any.
+///
+/// Returns the exit code of `dart test`: 0 when they do.
+Future<int> checkTests(String directory) async =>
+    Directory('$directory/test').existsSync()
+    ? await _dart(['test'], directory)
+    : 0;
+
 /// Prints one line when the command passes, and its output only when it fails.
 ///
 /// Both are printed at once when the command ends, so that the logs of commands

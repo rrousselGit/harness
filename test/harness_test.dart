@@ -31,6 +31,32 @@ void main() {
     expect(await checkAnalysis(directory.path), isNot(0));
   });
 
+  test('checkTests fails when a test does', () async {
+    expect(await checkTests(directory.path), 0, reason: 'It has no tests');
+
+    File('${directory.path}/pubspec.yaml').writeAsStringSync('''
+name: a
+environment: {sdk: ^3.12.0}
+dev_dependencies: {test: any}
+''');
+    await Process.run('dart', [
+      'pub',
+      'get',
+      '--offline',
+    ], workingDirectory: directory.path);
+    final test = File('${directory.path}/test/a_test.dart')
+      ..createSync(recursive: true);
+    String source(int actual) =>
+        "import 'package:test/test.dart';\n"
+        "void main() => test('a', () => expect($actual, 1));\n";
+
+    test.writeAsStringSync(source(1));
+    expect(await checkTests(directory.path), 0);
+
+    test.writeAsStringSync(source(2));
+    expect(await checkTests(directory.path), 1);
+  });
+
   test('Only the checks that fail show their output', () async {
     file.writeAsStringSync('int  a=1;\n');
     final result = await Process.run('dart', [
