@@ -30,4 +30,24 @@ void main() {
     ).writeAsStringSync('linter: {rules: [provide_deprecation_message]}\n');
     expect(await checkAnalysis(directory.path), isNot(0));
   });
+
+  test('Only the checks that fail show their output', () async {
+    file.writeAsStringSync('int  a=1;\n');
+    final result = await Process.run('dart', [
+      File('bin/harness.dart').absolute.path,
+    ], workingDirectory: directory.path);
+
+    expect(result.exitCode, 1);
+    expect(
+      result.stdout,
+      allOf(
+        contains(
+          'FAIL dart format --output=none --set-exit-if-changed .\n'
+          'Changed a.dart\n',
+        ),
+        contains('ok   dart analyze --fatal-infos\n'),
+        isNot(contains('No issues found')),
+      ),
+    );
+  });
 }

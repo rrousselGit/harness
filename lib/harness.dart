@@ -12,11 +12,14 @@ Future<int> checkFormat(String directory) =>
 Future<int> checkAnalysis(String directory) =>
     _dart(['analyze', '--fatal-infos'], directory);
 
-/// Prints the output once done, so that commands can run in parallel without
-/// mixing theirs.
+/// Prints one line when the command passes, and its output only when it fails.
+///
+/// Both are printed at once when the command ends, so that the logs of commands
+/// running in parallel do not mix.
 Future<int> _dart(List<String> args, String directory) async {
   final result = await Process.run('dart', args, workingDirectory: directory);
-  stdout.write(result.stdout);
-  stderr.write(result.stderr);
+  final passed = result.exitCode == 0;
+  stdout.writeln('${passed ? 'ok  ' : 'FAIL'} dart ${args.join(' ')}');
+  if (!passed) stdout.writeln('${result.stdout}${result.stderr}');
   return result.exitCode;
 }
