@@ -12,12 +12,13 @@ Future<int> checkFormat(String directory) =>
 Future<int> checkAnalysis(String directory) =>
     _dart(['analyze', '--fatal-infos'], directory);
 
-/// Checks that the tests of [directory] pass, if it has any.
+/// Checks that the tests of [directory] pass, if it has any, and writes which
+/// lines they run to its `coverage/lcov.info`.
 ///
 /// Returns the exit code of `dart test`: 0 when they do.
 Future<int> checkTests(String directory) async =>
     Directory('$directory/test').existsSync()
-    ? await _dart(['test'], directory)
+    ? await _dart(['test', '--coverage-path=coverage/lcov.info'], directory)
     : 0;
 
 /// Prints one line when the command passes, and its output only when it fails.

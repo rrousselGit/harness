@@ -46,12 +46,20 @@ dev_dependencies: {test: any}
     ], workingDirectory: directory.path);
     final test = File('${directory.path}/test/a_test.dart')
       ..createSync(recursive: true);
-    String source(int actual) =>
+    File('${directory.path}/lib/a.dart')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('int a() => 1;\n');
+    String source(int expected) =>
+        "import 'package:a/a.dart';\n"
         "import 'package:test/test.dart';\n"
-        "void main() => test('a', () => expect($actual, 1));\n";
+        "void main() => test('a', () => expect(a(), $expected));\n";
 
     test.writeAsStringSync(source(1));
     expect(await checkTests(directory.path), 0);
+    expect(
+      File('${directory.path}/coverage/lcov.info').readAsStringSync(),
+      allOf(contains('lib/a.dart\n'), contains('DA:1,1\n')),
+    );
 
     test.writeAsStringSync(source(2));
     expect(await checkTests(directory.path), 1);
