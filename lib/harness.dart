@@ -12,12 +12,11 @@ Future<int> checkFormat(String directory) =>
 Future<int> checkAnalysis(String directory) =>
     _dart(['analyze', '--fatal-infos'], directory);
 
+/// Prints the output once done, so that commands can run in parallel without
+/// mixing theirs.
 Future<int> _dart(List<String> args, String directory) async {
-  final process = await Process.start(
-    'dart',
-    args,
-    workingDirectory: directory,
-    mode: ProcessStartMode.inheritStdio,
-  );
-  return process.exitCode;
+  final result = await Process.run('dart', args, workingDirectory: directory);
+  stdout.write(result.stdout);
+  stderr.write(result.stderr);
+  return result.exitCode;
 }
