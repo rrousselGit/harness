@@ -65,29 +65,18 @@ dev_dependencies: {test: any}
     expect(await checkTests(directory.path), 1);
   });
 
-  test('checkCoverage fails when a changed line is not covered', () async {
-    void git(List<String> args) =>
-        Process.runSync('git', args, workingDirectory: directory.path);
-    Future<int> check() => checkCoverage(directory.path, base: 'main');
-    expect(await check(), 0, reason: 'It has no tests');
+  test('checkCoverage fails when a line is not covered', () {
+    expect(checkCoverage(directory.path), 0, reason: 'It has no tests');
 
     Directory('${directory.path}/test').createSync();
-    git(['init', '--initial-branch=main']);
-    git([
-      ...['-c', 'user.name=a', '-c', 'user.email=a@example.com'],
-      ...['commit', '--allow-empty', '-m', 'a'],
-    ]);
-    final lib = Directory('${directory.path}/lib')..createSync();
-    File('${lib.path}/a.dart').writeAsStringSync('int a() => 1;\n');
-    final path = '${lib.resolveSymbolicLinksSync()}/a.dart';
     final report = File('${directory.path}/coverage/lcov.info')
       ..createSync(recursive: true);
-
+    final path = '${directory.resolveSymbolicLinksSync()}/lib/a.dart';
     report.writeAsStringSync('SF:$path\nDA:1,1\nend_of_record\n');
-    expect(await check(), 0);
+    expect(checkCoverage(directory.path), 0);
 
     report.writeAsStringSync('SF:$path\nDA:1,0\nend_of_record\n');
-    expect(await check(), 1);
+    expect(checkCoverage(directory.path), 1);
   });
 
   test('Only the checks that fail show their output', () async {

@@ -17,6 +17,7 @@ void main() {
 {"type": "CodeCoverage", "coverage": [
   {"source": "package:a/src/x.dart", "hits": $x},
   {"source": "package:a/y.dart", "hits": $y},
+  {"source": "${directory.uri}bin/z.dart", "hits": [1, 1]},
   {"source": "${directory.uri}test/y_test.dart", "hits": [1, 1]}
 ]}''');
 
@@ -24,11 +25,13 @@ void main() {
 {"configVersion": 2, "packages": [
   {"name": "a", "rootUri": "../", "packageUri": "lib/"}
 ]}''');
-    for (final path in ['lib/src/x.dart', 'lib/y.dart', 'test/y_test.dart']) {
-      write(path, '');
-    }
+    write('lib/src/x.dart', '');
+    write('lib/y.dart', '');
+    write('bin/z.dart', '');
+    write('test/y_test.dart', '');
     writeSuite('src/x', x: '[1, 2, 3, 0]', y: '[1, 1]');
     writeSuite('y', x: '[1, 5, 3, 5]', y: '[2, 1]');
+    writeSuite('bin/z', x: '[]', y: '[]');
 
     await writeOwnCoverage(p.relative(directory.path));
 
@@ -38,6 +41,7 @@ void main() {
       unorderedEquals([
         allOf(contains('lib/src/x.dart\n'), contains('DA:1,2\nDA:3,0\n')),
         allOf(contains('lib/y.dart\n'), contains('DA:1,0\nDA:2,1\n')),
+        allOf(contains('bin/z.dart\n'), contains('DA:1,1\n')),
         '',
       ]),
     );
