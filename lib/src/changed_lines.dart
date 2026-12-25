@@ -1,7 +1,8 @@
 import 'dart:io';
 
-/// The lines of the Dart files in `lib/` of [directory] that were added or changed
-/// since its branch forked from [base], by path relative to [directory].
+/// The lines of the Dart files in `lib/` of [directory] that were added or
+/// changed since its branch forked from [base], by path relative to
+/// [directory].
 ///
 /// Changes that are not committed count too, and so do new files.
 Future<Map<String, Set<int>>> changedLines(
