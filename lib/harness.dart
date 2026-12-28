@@ -29,6 +29,24 @@ Future<int> checkTests(String directory) async {
   return code;
 }
 
+/// Checks that each file of `lib/` and `bin/` is fully covered by its own test,
+/// with the report that [checkTests] left (see [writeOwnCoverage]).
+///
+/// Returns 0 when they are, or when [directory] has no tests.
+int checkCoverage(String directory) {
+  if (!Directory('$directory/test').existsSync()) return 0;
+  final problems = [
+    for (final MapEntry(key: path, value: lines) in uncoveredLines(
+      directory,
+    ).entries)
+      for (final line in lines) '$path:$line\n',
+  ];
+  stdout.writeln('${problems.isEmpty ? 'ok  ' : 'FAIL'} coverage');
+  if (problems.isEmpty) return 0;
+  stdout.writeln('Not run by the test of their file:\n${problems.join()}');
+  return 1;
+}
+
 /// Prints one line when the command passes, and its output only when it fails.
 ///
 /// Both are printed at once when the command ends, so that the logs of commands
