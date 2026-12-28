@@ -8,9 +8,15 @@ Future<void> main(List<String> args) async {
   final results = await Future.wait([
     checkFormat(directory),
     checkAnalysis(directory),
-    checkTests(
-      directory,
-    ).then((code) => code == 0 ? checkCoverage(directory) : code),
+    _checkTests(directory),
   ]);
   if (results.any((code) => code != 0)) exitCode = 1;
+}
+
+/// Each of these needs the previous one to pass.
+Future<int> _checkTests(String directory) async {
+  var code = await checkTests(directory);
+  if (code == 0) code = checkCoverage(directory);
+  if (code == 0) code = await checkMutation(directory);
+  return code;
 }

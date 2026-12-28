@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'src/own_coverage.dart';
 
+export 'src/mutation.dart' show checkMutation;
+
 /// Checks that the Dart files in [directory] are formatted.
 ///
 /// Returns the exit code of `dart format`: 0 when they are.

@@ -8,6 +8,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The mutation check compares the branch to origin/main.
+          fetch-depth: 0
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get
       - run: dart run harness
